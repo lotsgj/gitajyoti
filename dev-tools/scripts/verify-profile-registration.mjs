@@ -28,7 +28,10 @@ const invitation = {
   experience: { id: '1', name: 'Gita for Children', description: 'Learning together.', outcome: 'Apply a verse in daily life.', pic: 'https://example.org/experience.jpg' },
   offering: {
     id: '1', name: 'Gita for Children - Radhakrishna Batch',
-    acharyas: [{ id: '2', name: 'AJ Vijay P', profilePic: null, about: 'A guide for this batch.' }], languages: ['sa', 'en', 'kn'], startDate: '2026-11-30'
+    acharyas: [
+      { id: '2', name: 'AJ Vijay P', profilePic: null, about: 'A guide for this batch.' },
+      { id: '3', name: 'Test guide', profilePic: 'https://example.org/guide.jpg', about: 'First paragraph.\\n\\n' + 'A longer biography. '.repeat(150) }
+    ], languages: ['sa', 'en', 'kn'], startDate: '2026-11-30'
   }
 };
 const invitationActions = [{ link: 'https://example.com/mock-group', label: 'Join the mock group', prompt: 'Join the mock group for class updates.' }];
@@ -164,6 +167,7 @@ try {
 
   const invitationPage = await browser.newPage();
   await configureMockPage(invitationPage);
+  await invitationPage.route('https://example.org/guide.jpg', route => route.abort());
   await invitationPage.route('https://example.org/experience.jpg', route => route.fulfill({
     path: join(siteRoot, 'assets/images/experience-gita-for-children.jpg'), contentType: 'image/jpeg',
   }));
@@ -236,6 +240,9 @@ try {
 
   const touchPage = await browser.newPage({ viewport: { width: 412, height: 924 }, isMobile: true, hasTouch: true });
   await configureMockPage(touchPage);
+  await touchPage.route('https://example.org/guide.jpg', route => route.fulfill({
+    path: join(siteRoot, 'assets/images/experience-gita-for-children.jpg'), contentType: 'image/jpeg',
+  }));
   await touchPage.route('https://example.org/experience.jpg', route => route.abort());
   await touchPage.goto(invitationPage.url());
   const touchCard = touchPage.locator('#applied-invitation');
@@ -244,6 +251,26 @@ try {
   assert.equal(await tooltip(show), 'none');
   await show.tap();
   assert.equal(await tooltip(hide), 'none');
+  await touchCard.getByRole('button', { name: 'About Test guide' }).tap();
+  const touchBio = touchCard.getByRole('dialog', { name: 'About Test guide' });
+  const portrait = touchBio.locator('.mygita-bio-portrait');
+  await portrait.evaluate(img => img.decode());
+  const photo = await portrait.boundingBox();
+  const heading = await touchBio.getByRole('heading', { name: 'Test guide' }).boundingBox();
+  const panel = await touchBio.boundingBox();
+  assert.equal(photo.width, 128);
+  assert.equal(photo.height, 128);
+  assert.ok(photo.y + photo.height <= heading.y);
+  assert.ok(Math.abs(photo.x + photo.width / 2 - panel.x - panel.width / 2) < 1);
+  assert.ok(panel.x >= 16 && panel.x + panel.width <= 412 - 16 && panel.y >= 16 && panel.y + panel.height <= 924 - 16);
+  const closeBio = touchBio.getByRole('button', { name: 'Close biography' });
+  const beforeScroll = await closeBio.boundingBox();
+  assert.ok(await touchBio.locator('.mygita-bio-content').evaluate(content => {
+    content.scrollTop = content.scrollHeight;
+    return content.scrollTop > 0;
+  }));
+  assert.deepEqual(await closeBio.boundingBox(), beforeScroll);
+  await closeBio.tap();
   await hide.tap();
   assert.equal(await tooltip(show), 'none');
   await touchPage.close();
@@ -251,8 +278,14 @@ try {
   await applied.getByText('Apply a verse in daily life.').waitFor();
   await applied.getByRole('button', { name: 'About AJ Vijay P' }).click();
   await applied.getByRole('dialog').getByText('A guide for this batch.').waitFor();
+  assert.equal(await applied.getByRole('dialog').locator('img').count(), 0);
   await invitationPage.keyboard.press('Escape');
   assert.equal(await applied.getByRole('dialog').count(), 0);
+  await applied.getByRole('button', { name: 'About Test guide' }).click();
+  const brokenPhotoBio = applied.getByRole('dialog', { name: 'About Test guide' });
+  await brokenPhotoBio.getByRole('heading', { name: 'Test guide' }).waitFor();
+  await brokenPhotoBio.locator('img').waitFor({ state: 'detached' });
+  await brokenPhotoBio.getByRole('button', { name: 'Close biography' }).click();
   await applied.getByRole('button', { name: 'Hide invitation details' }).click();
   await fillValidProfile(invitationPage, 'invited@example.org');
   await invitationPage.getByRole('button', { name: 'Review my Profile' }).click();
@@ -269,7 +302,7 @@ try {
     'Sanskrit · English · Kannada · Begins 30 November 2026']) {
     await reviewInvitation.getByText(text, { exact:true }).filter({visible:true}).waitFor();
   }
-  await reviewInvitation.locator('.mygita-acharya-initials').waitFor();
+  await reviewInvitation.locator('.mygita-acharya-initials').first().waitFor();
   await invitationPage.getByRole('button', { name: 'Confirm and create Profile' }).click();
   await invitationPage.getByRole('link', { name: 'Join the mock group' }).waitFor();
   assert.equal(await invitationPage.getByRole('link', { name: 'Join the mock group' }).getAttribute('href'), 'https://example.com/mock-group');

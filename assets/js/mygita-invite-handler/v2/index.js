@@ -37,10 +37,15 @@
     .mygita-person { display:grid; grid-template-columns:34px minmax(0,1fr); gap:7px; align-items:center; min-height:44px; color:inherit; font:inherit; font-weight:700; text-align:left; overflow-wrap:anywhere }
     button.mygita-person { padding:0; background:transparent; border:none; cursor:pointer }
     button.mygita-person .mygita-acharya-name { text-decoration:underline; text-decoration-color:#9baea5; text-underline-offset:3px }
-    .mygita-bio { position:fixed; inset:0; margin:auto; width:min(18rem,calc(100vw - 32px)); max-height:55vh; box-sizing:border-box; padding:15px 18px; border:1px solid #cabc9c; border-radius:12px; background:#fffdf6; color:#173c50; box-shadow:0 5px 20px #1234 }
-    @supports (position-area:bottom) { .mygita-bio { inset:auto; position-area:bottom; justify-self:anchor-center; margin:4px; position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline } }
-    .mygita-bio h4 { margin:0 40px 6px 0; font:600 1.12rem Georgia,serif }
-    .mygita-bio-close { position:absolute; right:0; top:0; width:44px; height:44px; border:0; background:none; color:inherit; cursor:pointer; font-size:1.3rem }
+    .mygita-bio { position:fixed; inset:0; margin:auto; width:min(22rem,calc(100vw - 32px)); max-height:min(28rem,calc(100dvh - 32px)); box-sizing:border-box; overflow:hidden; padding:0; border:1px solid #cabc9c; border-radius:12px; background:#fffdf6; color:#173c50; box-shadow:0 5px 20px #1234 }
+    .mygita-bio:popover-open { display:flex; flex-direction:column }
+    @media (min-width:701px) {
+      @supports (position-area:bottom) { .mygita-bio { inset:auto; position-area:bottom; justify-self:anchor-center; margin:4px; position-try-order:most-height; position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline; max-height:min(28rem,calc(100% - 8px)) } }
+    }
+    .mygita-bio-content { overflow:auto; overscroll-behavior:contain; padding:18px 22px }
+    .mygita-bio-portrait { display:block; box-sizing:border-box; width:128px; height:128px; margin:0 auto 12px; object-fit:cover; object-position:center 35%; border:1px solid #cabc9c; border-radius:14px }
+    .mygita-bio h4 { margin:0 28px 6px 0; font:600 1.12rem Georgia,serif }
+    .mygita-bio-close { position:absolute; right:0; top:0; width:44px; height:44px; border:0; border-radius:50%; background:#fffdf6; color:inherit; cursor:pointer; font-size:1.3rem }
     .mygita-acharya-avatar { box-sizing:border-box; width:34px; height:34px; border-radius:50%; border:1px solid #c2c9bd; object-fit:cover }
     .mygita-acharya-initials { display:grid; place-items:center; color:white; background:var(--teal,#36726d); font-size:.7rem }
     .mygita-success-action { display:grid; justify-items:center; gap:10px; margin:20px auto; text-align:center }
@@ -100,7 +105,18 @@
       close.popoverTargetElement = panel;
       close.popoverTargetAction = 'hide';
       person.popoverTargetElement = panel;
-      panel.append(node('h4', '', name), node('p', '', bio), close);
+      const content = node('div', 'mygita-bio-content');
+      if (src) {
+        const portrait = node('img', 'mygita-bio-portrait');
+        portrait.alt = '';
+        portrait.width = portrait.height = 128;
+        portrait.loading = 'lazy';
+        portrait.onerror = () => portrait.remove();
+        portrait.src = src;
+        content.append(portrait);
+      }
+      content.append(node('h4', '', name), node('p', '', bio));
+      panel.append(content, close);
       item.append(panel);
     }
     return item;
