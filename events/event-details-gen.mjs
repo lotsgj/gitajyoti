@@ -33,7 +33,7 @@ for (const event of catalogue.events) {
   mkdirSync(output, { recursive: true });
   writeFileSync(resolve(output, 'index.html'), page({
     title: event.title + ' — Gita Jyoti', description: event.summary, path: folder + 'index.html',
-    image: new URL(event.cover || '/assets/images/gitajyoti-social-preview.jpg', origin + '/' + folder).href,
+    image: new URL(event.socialImage || event.cover || '/assets/images/gitajyoti-social-preview.jpg', origin + '/' + folder).href,
     detail: true, content,
   }));
 }

@@ -7,7 +7,9 @@
       "summary": "Come, let's join together and celebrate the Bhagavad Gita.",
       "startDate": "2026-12-24",
       "endDate": "2027-01-10",
-      "cover": "../../assets/images/purpose-lamp.webp",
+      "cover": "gita-cosmo-cup-2026.webp",
+      "coverFocusY": 20,
+      "socialImage": "gita-cosmo-cup-2026-social.jpg",
       "registration-closes-date": "2026-12-24",
       "registerUrl": "https://forms.gle/VJmDuhEzDJbPXRJb6",
       "registerQr": "GJ2026-Registration-QR.png"

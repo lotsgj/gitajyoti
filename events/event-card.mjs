@@ -23,6 +23,11 @@ for (const event of catalogue.events) {
   if (event.endDate) assert.ok(event.startDate && event.startDate <= event.endDate, 'Invalid end date: ' + event.id);
   if (event.startTime) assert.match(event.startTime, /^([01]\d|2[0-3]):[0-5]\d$/);
   if (event.registerQr) assert.match(event.registerQr, /^[\w .-]+\.png$/i, 'Use a PNG filename in the edition folder.');
+  if (event.coverFocusY != null) assert.ok(Number.isInteger(event.coverFocusY) && event.coverFocusY >= 0 && event.coverFocusY <= 100, 'coverFocusY must be an integer from 0 to 100.');
+  if (event.socialImage) {
+    assert.match(event.socialImage, /^[\w .-]+\.(?:jpe?g|png|webp)$/i, 'Use a supported social image filename in the edition folder.');
+    eventLink(event, event.socialImage, true);
+  }
 }
 
 export function escape(value) {
@@ -60,7 +65,7 @@ export function eventCard(event, detail = false) {
   const register = url ? `<a class="btn event-register" data-registration href="${escape(url)}" target="_blank" rel="noopener noreferrer">Register${suffix}</a>` : '';
   const closed = close ? '<span class="event-meta" data-closed hidden>Registration closed.</span>' : '';
   return `<article class="event-card" data-start-date="${event.startDate || ''}" data-end-date="${event.endDate || ''}" data-registration-closes-date="${close || ''}">
-    ${event.cover ? `<div class="event-art"><img class="event-cover" src="${escape(eventLink(event, event.cover, detail))}" alt=""></div>` : ''}
+    ${event.cover ? `<div class="event-art"><img class="event-cover" src="${escape(eventLink(event, event.cover, detail))}" alt=""${event.coverFocusY == null ? '' : ` style="--event-cover-y:${event.coverFocusY}%"`}></div>` : ''}
     <div class="event-copy">
       ${detail ? `<h1>${detailTitle}</h1>` : `<h3><a href="${path}">${title}</a></h3>`}
       <p class="event-meta"><span data-today hidden>Today · </span>${escape(meta.join(' · '))}</p>
