@@ -1,37 +1,61 @@
 {
   "competitions": [
     {
-      "id": "shloka-chanting",
+      "id": "gita-amruta",
       "title": "Gita Amruta",
-      "summary": "Bhagavadgit shloka chanting competition.",
+      "summary": "Bhagavad Gita shloka chanting competition.",
       "eligibility": "All ages",
       "guidelinesUrl": null,
-      "participation": "individual"
+      "participation": "individual",
+      "illustration": {
+        "src": "gita-amruta.webp",
+        "alt": "Children chanting verses from the Bhagavad Gita as golden sound waves rise into a cosmic sky.",
+        "focusX": 50,
+        "focusY": 48
+      }
     },
     {
-      "id": "story-narration",
+      "id": "gita-katha",
       "title": "Gita Katha",
-      "summary": "Wisdom stories connecting to Bhagavadgita, How Gita helped me experience story.",
+      "summary": "Wisdom stories connecting to the Bhagavad Gita and experiences of how the Gita has helped us.",
       "eligibility": "All ages",
       "guidelinesUrl": null,
-      "participation": "individual"
+      "participation": "individual",
+      "illustration": {
+        "src": "gita-katha.webp",
+        "alt": "A child narrating a Gita-inspired story while other children listen and a luminous Krishna and Arjuna scene emerges.",
+        "focusX": 50,
+        "focusY": 45
+      }
     },
     {
-      "id": "picture-chanting",
+      "id": "gita-chitra",
       "title": "Gita Chitra",
       "summary": "Poster & Photos competition.",
       "eligibility": "All ages",
       "guidelinesUrl": null,
-      "participation": "individual"
+      "participation": "individual",
+      "illustration": {
+        "src": "gita-chitra.webp",
+        "alt": "Children using paints, posters and a camera to create artwork inspired by the Bhagavad Gita.",
+        "focusX": 50,
+        "focusY": 50
+      }
     },
     {
-      "id": "shloka-chanting",
+      "id": "gita-prashna",
       "title": "Gita Prashna",
       "summary": "Offline quiz on the Bhagavad Gita.",
       "maxTeamSize": 3,
       "eligibility": "All ages",
       "guidelinesUrl": null,
-      "participation": "team"
+      "participation": "team",
+      "illustration": {
+        "src": "gita-prashna.webp",
+        "alt": "A team of three children solving a Bhagavad Gita quiz beneath a glowing constellation of questions.",
+        "focusX": 50,
+        "focusY": 46
+      }
     }
   ]
 }

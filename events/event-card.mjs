@@ -48,7 +48,16 @@ export function eventLink(event, value, detail) {
 }
 
 const dates = new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
-const dateLabel = value => dates.format(new Date(value + 'T00:00:00Z'));
+export const dateLabel = value => dates.format(new Date(value + 'T00:00:00Z'));
+const compactDates = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
+export const compactDateLabel = value => compactDates.format(new Date(value + 'T00:00:00Z')).replaceAll(' ', '-');
+
+export function registrationButton(url, close, extraClass = '') {
+  if (!url) return '';
+  const countdown = close ? `<span data-countdown data-countdown-mode="button">Closes ${dateLabel(close)}</span>` : '';
+  const closingDate = close ? `<small>Closes on ${compactDateLabel(close)}</small>` : '';
+  return `<a class="btn event-register${extraClass ? ' ' + escape(extraClass) : ''}" data-registration href="${escape(url)}" target="_blank" rel="noopener noreferrer"><span class="event-register-primary">Register Now.${countdown ? ' ' + countdown : ''}</span>${closingDate}</a>`;
+}
 
 export function eventCard(event, detail = false) {
   const path = 'events/' + event.id + '/index.html';
@@ -61,8 +70,8 @@ export function eventCard(event, detail = false) {
   const title = escape(event.title);
   const titleParts = event.title.split(' - ');
   const detailTitle = titleParts.map(escape).join('<br>');
-  const suffix = close ? `<span data-countdown> · Closes ${dateLabel(close)}</span>` : '';
-  const register = url ? `<a class="btn event-register" data-registration href="${escape(url)}" target="_blank" rel="noopener noreferrer">Register${suffix}</a>` : '';
+  const register = registrationButton(url, close);
+  const qrImage = qr ? `<img class="event-qr" src="${escape(qr)}" alt="Registration QR code for ${title}" width="144" height="144">` : '';
   const closed = close ? '<span class="event-meta" data-closed hidden>Registration closed.</span>' : '';
   return `<article class="event-card" data-start-date="${event.startDate || ''}" data-end-date="${event.endDate || ''}" data-registration-closes-date="${close || ''}">
     ${event.cover ? `<div class="event-art"><img class="event-cover" src="${escape(eventLink(event, event.cover, detail))}" alt=""${event.coverFocusY == null ? '' : ` style="--event-cover-y:${event.coverFocusY}%"`}></div>` : ''}
@@ -77,7 +86,7 @@ export function eventCard(event, detail = false) {
       </div>
     </div>
     ${qr ? `<div class="event-registration-panel" data-registration>
-      <figure><img class="event-qr" src="${escape(qr)}" alt="Registration QR code for ${title}" width="144" height="144"><figcaption>Scan to register</figcaption></figure>
+      <figure>${url ? `<a class="event-qr-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer" aria-label="Register for ${title}">${qrImage}</a>` : qrImage}<figcaption>Scan to register</figcaption></figure>
       ${register}
     </div>` : ''}
   </article>`;
