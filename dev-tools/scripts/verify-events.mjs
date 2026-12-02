@@ -24,9 +24,9 @@ try {
     const dir = join(events, event.id);
     mkdirSync(dir);
     const competitions = event.registerQr ? [
-      { title: 'Chanting', summary: 'Recite a shloka.', participation: 'individual' },
-      { title: 'Quiz', summary: 'Answer questions together.', participation: 'team' },
-      { title: 'Storytelling', summary: 'Share a story.' },
+      { id: 'chanting', title: 'Chanting', summary: 'Recite a shloka.', participation: 'individual' },
+      { id: 'quiz', title: 'Quiz', summary: 'Answer questions together.', participation: 'team' },
+      { id: 'storytelling', title: 'Storytelling', summary: 'Share a story.' },
     ] : [];
     writeFileSync(join(dir, 'event-details.json'), JSON.stringify({ competitions }));
   }
@@ -49,12 +49,12 @@ try {
   await page.goto(pathToFileURL(listing).href);
   assert.deepEqual(await page.locator('#upcoming-events h3').allTextContents(), ['previous', 'gathering', 'undated']);
   const countdown = page.locator('[data-countdown]');
-  assert.match(await countdown.innerText(), /2 days left/);
+  assert.match(await countdown.innerText(), /2 Days Left/);
   await page.clock.fastForward(60000);
-  assert.match(await countdown.innerText(), /Closes tomorrow/);
+  assert.match(await countdown.innerText(), /1 Day Left/);
   await page.clock.setSystemTime(new Date('2026-12-02T18:29:30Z'));
   await page.reload();
-  assert.match(await countdown.innerText(), /Closes today/);
+  assert.match(await countdown.innerText(), /Closes Today/);
   assert.equal(await page.locator('#past-events h3').innerText(), 'previous');
   const card = page.locator('.event-card').filter({ has: page.getByRole('heading', { name: 'gathering', exact: true }) });
   async function verifyRegisterTab(link) {
@@ -69,16 +69,29 @@ try {
   assert.ok(await page.locator('a[href="https://forms.gle/example"]').isVisible());
   await card.getByRole('link', { name: 'View event' }).click();
   const competition = name => page.locator('.event-competition').filter({ has: page.getByRole('heading', { name, exact: true }) });
+  assert.equal(await page.locator('#chanting').count(), 1);
   assert.ok(await competition('Chanting').getByText('Participation: Individual', { exact: true }).isVisible());
   assert.ok(await competition('Quiz').getByText('Participation: Team', { exact: true }).isVisible());
   assert.equal(await competition('Storytelling').getByText(/^Participation:/).count(), 0);
-  await verifyRegisterTab(page.getByRole('link', { name: 'Register' }));
-  await page.locator('.event-qr').evaluate(img => img.decode());
-  assert.ok(await page.locator('.event-qr').isVisible());
+  const topRegistration = page.locator('.event-registration-panel');
+  const closingRegistration = page.locator('.event-closing-cta');
+  const registrationButtons = page.locator('.event-register');
+  assert.equal(await registrationButtons.count(), 2);
+  assert.equal(await registrationButtons.nth(0).innerText(), await registrationButtons.nth(1).innerText());
+  await verifyRegisterTab(topRegistration.locator('.event-register'));
+  await verifyRegisterTab(closingRegistration.locator('.event-register'));
+  await verifyRegisterTab(topRegistration.locator('.event-qr-link'));
+  await verifyRegisterTab(closingRegistration.locator('.closing-cta-qr'));
+  const qrCodes = page.locator('.event-qr');
+  assert.equal(await qrCodes.count(), 2);
+  await qrCodes.evaluateAll(images => Promise.all(images.map(image => image.decode())));
+  assert.deepEqual(await qrCodes.evaluateAll(images => images.map(image => image.checkVisibility())), [true, true]);
   await page.clock.fastForward(60000);
-  assert.ok(await page.getByText('Registration closed.').isVisible());
+  const closedMessages = page.getByText('Registration closed.', { exact: true });
+  assert.equal(await closedMessages.count(), 2);
+  assert.deepEqual(await closedMessages.evaluateAll(elements => elements.map(element => element.checkVisibility())), [true, true]);
   assert.equal(await page.getByRole('link', { name: 'Register' }).count(), 0);
-  assert.equal(await page.locator('.event-qr').isVisible(), false);
+  assert.deepEqual(await qrCodes.evaluateAll(images => images.map(image => image.checkVisibility())), [false, false]);
   await page.goto(pathToFileURL(listing).href);
   assert.equal(await card.getByRole('link', { name: 'Register' }).count(), 0);
   assert.deepEqual(await page.locator('#upcoming-events h3').allTextContents(), ['gathering', 'undated']);
