@@ -45,9 +45,16 @@ try {
   const page = await browser.newPage({ timezoneId: 'America/Los_Angeles' });
   const jsonRequests = [];
   page.on('request', request => { if (request.url().endsWith('.json')) jsonRequests.push(request.url()); });
-  await page.clock.install({ time: new Date('2026-12-02T18:29:30Z') });
+  await page.clock.install({ time: new Date('2026-11-30T18:29:30Z') });
   await page.goto(pathToFileURL(listing).href);
-  assert.deepEqual(await page.locator('#upcoming-events h3').allTextContents(), ['gathering', 'undated']);
+  assert.deepEqual(await page.locator('#upcoming-events h3').allTextContents(), ['previous', 'gathering', 'undated']);
+  const countdown = page.locator('[data-countdown]');
+  assert.match(await countdown.innerText(), /2 days left/);
+  await page.clock.fastForward(60000);
+  assert.match(await countdown.innerText(), /Closes tomorrow/);
+  await page.clock.setSystemTime(new Date('2026-12-02T18:29:30Z'));
+  await page.reload();
+  assert.match(await countdown.innerText(), /Closes today/);
   assert.equal(await page.locator('#past-events h3').innerText(), 'previous');
   const card = page.locator('.event-card').filter({ has: page.getByRole('heading', { name: 'gathering', exact: true }) });
   async function verifyRegisterTab(link) {

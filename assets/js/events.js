@@ -16,7 +16,16 @@
       const { startDate, endDate, registrationClosesDate } = card.dataset;
       const end = endDate || startDate;
       const closed = Boolean(registrationClosesDate && today > registrationClosesDate);
-      for (const element of card.querySelectorAll('[data-registration], [data-deadline]')) element.hidden = closed;
+      for (const element of card.querySelectorAll('[data-registration]')) element.hidden = closed;
+      const countdown = card.querySelector('[data-countdown]');
+      if (countdown && !closed) {
+        // Both ISO dates represent calendar days in the same catalogue time zone.
+        const days = (Date.parse(registrationClosesDate) - Date.parse(today)) / 86400000;
+        let label = days + ' days left';
+        if (days === 1) label = 'Closes tomorrow';
+        if (days === 0) label = 'Closes today';
+        countdown.textContent = ' · ' + label;
+      }
       const closedMessage = card.querySelector('[data-closed]');
       if (closedMessage) closedMessage.hidden = !closed;
       card.querySelector('[data-today]').hidden = !(startDate && startDate <= today && today <= end);

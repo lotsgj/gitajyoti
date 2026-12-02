@@ -54,19 +54,27 @@ export function eventCard(event, detail = false) {
   const url = event.registerUrl && eventLink(event, event.registerUrl, detail);
   const qr = detail && event.registerQr && eventLink(event, event.registerQr, true);
   const title = escape(event.title);
+  const titleParts = event.title.split(' - ');
+  const detailTitle = titleParts.map(escape).join('<br>');
+  const suffix = close ? `<span data-countdown> · Closes ${dateLabel(close)}</span>` : '';
+  const register = url ? `<a class="btn event-register" data-registration href="${escape(url)}" target="_blank" rel="noopener noreferrer">Register${suffix}</a>` : '';
+  const closed = close ? '<span class="event-meta" data-closed hidden>Registration closed.</span>' : '';
   return `<article class="event-card" data-start-date="${event.startDate || ''}" data-end-date="${event.endDate || ''}" data-registration-closes-date="${close || ''}">
-    ${event.cover ? `<img class="event-cover" src="${escape(eventLink(event, event.cover, detail))}" alt="">` : ''}
+    ${event.cover ? `<div class="event-art"><img class="event-cover" src="${escape(eventLink(event, event.cover, detail))}" alt=""></div>` : ''}
     <div class="event-copy">
-      ${detail ? `<h1>${title}</h1>` : `<h3><a href="${path}">${title}</a></h3>`}
+      ${detail ? `<h1>${detailTitle}</h1>` : `<h3><a href="${path}">${title}</a></h3>`}
       <p class="event-meta"><span data-today hidden>Today · </span>${escape(meta.join(' · '))}</p>
       <p>${escape(event.summary)}</p>
-      ${detail ? '' : `<a class="event-link" href="${path}">View event →</a>`}
-      ${close ? `<p class="event-meta" data-deadline>Registration closes ${dateLabel(close)}.</p><p data-closed hidden>Registration closed.</p>` : ''}
-      ${url || qr ? `<div data-registration>
-        ${url ? `<a class="btn" href="${escape(url)}" target="_blank" rel="noopener noreferrer">Register</a>` : ''}
-        ${qr ? `<img class="event-qr" src="${escape(qr)}" width="144" height="144" alt="Scan to register for ${title}">` : ''}
-      </div>` : ''}
+      <div class="event-actions">
+        ${detail ? '' : `<a class="btn event-view" href="${path}">View event</a>`}
+        ${qr ? '' : register}
+        ${closed}
+      </div>
     </div>
+    ${qr ? `<div class="event-registration-panel" data-registration>
+      <figure><img class="event-qr" src="${escape(qr)}" alt="Registration QR code for ${title}" width="144" height="144"><figcaption>Scan to register</figcaption></figure>
+      ${register}
+    </div>` : ''}
   </article>`;
 }
 

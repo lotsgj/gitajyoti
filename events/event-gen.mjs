@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { catalogue, eventCard, origin, page, siteRoot } from './event-card.mjs';
 
-const content = `<h1>Gita Jyoti Events</h1>
+const content = `<h1 class="sr-only">Gita Jyoti Events</h1>
     <div id="event-data" class="event-cards">
       ${catalogue.events.map(event => eventCard(event)).join('\n      ') || '<p>No events have been announced yet.</p>'}
     </div>

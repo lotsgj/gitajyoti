@@ -12,10 +12,18 @@ for (const event of catalogue.events) {
     assert.ok(participation == null || ['individual', 'team'].includes(participation),
       'Expected participation to be individual or team for ' + competition.title + ' in ' + event.id);
     const guidelines = competition.guidelinesUrl && eventLink(event, competition.guidelinesUrl, true);
+    const { maxTeamSize, eligibility } = competition;
+    if (maxTeamSize != null) {
+      assert.ok(participation === 'team' && Number.isInteger(maxTeamSize) && maxTeamSize > 0,
+        'Expected a positive maxTeamSize for a team competition: ' + competition.title);
+    }
+    const format = participation === 'team' ? 'Team' : 'Individual';
     return `<article class="event-competition"><h3>${escape(competition.title)}</h3>
       <p>${escape(competition.summary)}</p>
-      ${participation ? `<p>Participation: ${participation === 'team' ? 'Team' : 'Individual'}</p>` : ''}
-      ${competition.eligibility ? `<p>Eligibility: ${escape(competition.eligibility)}</p>` : ''}
+      ${participation || eligibility ? `<div class="competition-facts">
+        ${participation ? `<span><span class="sr-only">Participation: </span>${format}${maxTeamSize ? ' · Up to ' + maxTeamSize + ' per team' : ''}</span>` : ''}
+        ${eligibility ? `<span><span class="sr-only">Eligibility: </span>${escape(eligibility)}</span>` : ''}
+      </div>` : ''}
       ${guidelines ? `<a class="event-link" href="${escape(guidelines)}">View guidelines →</a>` : ''}
     </article>`;
   });

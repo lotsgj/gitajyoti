@@ -27,7 +27,8 @@
     {
       "id": "shloka-chanting",
       "title": "Gita Prashna",
-      "summary": "Team event - Offline quiz competition (max 3 per team).",
+      "summary": "Offline quiz on the Bhagavad Gita.",
+      "maxTeamSize": 3,
       "eligibility": "All ages",
       "guidelinesUrl": null,
       "participation": "team"
