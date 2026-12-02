@@ -1,0 +1,36 @@
+{
+  "competitions": [
+    {
+      "id": "shloka-chanting",
+      "title": "Gita Amruta",
+      "summary": "Bhagavadgit shloka chanting competition.",
+      "eligibility": "All ages",
+      "guidelinesUrl": null,
+      "participation": "individual"
+    },
+    {
+      "id": "story-narration",
+      "title": "Gita Katha",
+      "summary": "Wisdom stories connecting to Bhagavadgita, How Gita helped me experience story.",
+      "eligibility": "All ages",
+      "guidelinesUrl": null,
+      "participation": "individual"
+    },
+    {
+      "id": "picture-chanting",
+      "title": "Gita Chitra",
+      "summary": "Poster & Photos competition.",
+      "eligibility": "All ages",
+      "guidelinesUrl": null,
+      "participation": "individual"
+    },
+    {
+      "id": "shloka-chanting",
+      "title": "Gita Prashna",
+      "summary": "Team event - Offline quiz competition (max 3 per team).",
+      "eligibility": "All ages",
+      "guidelinesUrl": null,
+      "participation": "team"
+    }
+  ]
+}

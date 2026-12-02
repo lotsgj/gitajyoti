@@ -1,4 +1,5 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,6 +19,15 @@ const copy = relative => {
 };
 
 ['index.html', 'mygita.html', 'register.html', 'privacy.html', 'CNAME', 'assets', 'style'].forEach(copy);
+copy('events/events.json');
+const catalogue = JSON.parse(readFileSync(join(siteRoot, 'events/events.json'), 'utf8'));
+for (const event of catalogue.events) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(event.id)) throw new Error('Invalid event folder: ' + event.id);
+  copy('events/' + event.id);
+}
+for (const script of ['event-gen.mjs', 'event-details-gen.mjs']) {
+  execFileSync(process.execPath, [join(siteRoot, 'events', script), outputRoot], { stdio: 'inherit' });
+}
 mkdirSync(join(outputRoot, 'mygita'), { recursive: true });
 ['mygita/index.html', 'mygita/src', 'mygita/styles'].forEach(copy);
 

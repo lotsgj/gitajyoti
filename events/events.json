@@ -1,0 +1,16 @@
+{
+  "timeZone": "Asia/Kolkata",
+  "events": [
+    {
+      "id": "gita-jayanti-2026",
+      "title": "Gita Cosmo Cup Competitions - Gita Jayanti 2026",
+      "summary": "Come, let's join together and celebrate the Bhagavad Gita.",
+      "startDate": "2026-12-24",
+      "endDate": "2027-01-10",
+      "cover": "../../assets/images/purpose-lamp.webp",
+      "registration-closes-date": "2026-12-24",
+      "registerUrl": "https://forms.gle/VJmDuhEzDJbPXRJb6",
+      "registerQr": "GJ2026-Registration-QR.png"
+    }
+  ]
+}

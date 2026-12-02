@@ -17,6 +17,27 @@ for (const relative of ['index.html', 'mygita.html', 'register.html', 'privacy.h
   assert.ok(existsSync(join(outputRoot, relative)), `Missing built file: ${relative}`);
 }
 const html = readFileSync(join(outputRoot, 'register.html'), 'utf8');
+for (const path of ['events.html', 'assets/js/events.js']) {
+  assert.ok(existsSync(join(outputRoot, path)), 'Missing event asset: ' + path);
+}
+const catalogue = JSON.parse(readFileSync(join(outputRoot, 'events/events.json'), 'utf8'));
+new Intl.DateTimeFormat('en', { timeZone: catalogue.timeZone });
+const ids = new Set();
+for (const event of catalogue.events) {
+  assert.match(event.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  assert.ok(!ids.has(event.id), 'Duplicate event ID: ' + event.id);
+  ids.add(event.id);
+  assert.ok(event.title?.trim() && event.summary?.trim(), 'Missing event card text: ' + event.id);
+  const folder = join(outputRoot, 'events', event.id);
+  assert.ok(existsSync(join(folder, 'index.html')), 'Missing event page: ' + event.id);
+  if (event.cover) assert.ok(existsSync(join(folder, event.cover)), 'Missing cover for ' + event.id);
+  for (const date of [event.startDate, event.endDate].filter(value => value != null)) {
+    assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(new Date(date + 'T00:00:00Z').toISOString().slice(0, 10), date, 'Invalid date: ' + event.id);
+  }
+  if (event.endDate) assert.ok(event.startDate && event.endDate >= event.startDate, 'Invalid event date range: ' + event.id);
+  if (event.startTime) assert.match(event.startTime, /^([01]\d|2[0-3]):[0-5]\d$/);
+}
 assert.match(html, /<a\b[^>]*\bid="continue-to-mygita"[^>]*\bhref="https:\/\/mygita\.gitajyoti\.org\/"/, 'Built registration must point to the public MyGita app.');
 const invitationComponent = 'assets/js/mygita-invite-handler/v2/index.js';
 assert.ok(existsSync(join(outputRoot, invitationComponent)), 'Missing public invitation component.');

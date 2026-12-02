@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b3440">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{path}}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{path}}">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:image" content="{{image}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{{prefix}}assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{prefix}}assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="{{prefix}}style/site.css">
+  <script defer src="{{prefix}}assets/js/events.js"></script>
+</head>
+<body class="event-page" data-time-zone="{{timeZone}}">
+  <header class="topbar"><div class="wrap event-nav">
+    <a class="brand" href="{{prefix}}index.html"><span class="brand-name">Gita <b>Jyoti</b></span></a>
+    <nav aria-label="Main navigation"><a href="{{prefix}}events.html"{{current}}>{{navLabel}}</a><a class="btn" href="{{prefix}}mygita.html">My Gita</a></nav>
+  </div></header>
+  <main class="wrap event-main">
+    {{content}}
+  </main>
+  <footer class="footer"><div class="wrap"><span>© 2026 Gita Jyoti · An initiative of Light of the Self Foundation</span><span><a href="{{prefix}}index.html">Home</a> · <a href="{{prefix}}mygita.html">My Gita</a> · <a href="{{prefix}}privacy.html" target="_blank" rel="noopener noreferrer">Privacy &amp; Analytics</a></span></div></footer>
+</body>
+</html>

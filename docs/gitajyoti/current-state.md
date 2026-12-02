@@ -15,6 +15,7 @@ For local registration with the dev Profile API, run `python3 -m http.server 417
 The website's optional `--port` and the app URL are independent. Without `--mygita-url`, the page uses the published destination `https://mygita.gitajyoti.org/`, including when opened directly as a file. The navigation override does not select the Profile API. For tests with the dev API, its local origin allowlist includes ports 8080 and 4173.
 
 - The Landing region is implemented as a responsive static page.
+- The homepage links to a static events index generated from the catalogue. The browser groups cards by event dates and handles registration deadlines separately. Gita Jayanti 2026 has an upcoming-event landing page at `/events/gita-jayanti-2026/index.html`.
 - Landing links to the public root `mygita.html` overview while the full `mygita/` application remains a separate experience.
 - Images and CSS are externalized and optimized for progressive loading.
 - Landing publishes Open Graph and large-image social metadata backed by a dedicated 1200×630 JPEG preview card.

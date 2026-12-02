@@ -2,6 +2,7 @@
 
 ## Documentation baseline
 
+
 - [x] Define site, region, product, and experience terminology.
 - [x] Record system boundaries and current state.
 - [x] Record repository, OpenAPI, validation, and product API decisions.
@@ -9,6 +10,12 @@
 - [x] Define Identity, Experience, and Journey feature boundaries and page composition.
 - [x] Add a single human-readable design entry point.
 - [x] Document intentional API scaffolding and the independence of browser and server fixtures.
+
+## Public events
+
+- [x] Link the events catalogue from desktop and mobile navigation and the footer.
+- [x] Generate the listing and edition pages from JSON with shared summary cards, optional registration links, QR codes and competitions.
+- [x] Group cards and apply the independent registration deadline in the browser using the catalogue time zone.
 
 ## UI to repository
 
