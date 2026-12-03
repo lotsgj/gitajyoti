@@ -6,6 +6,8 @@
 - Superseded by: ADR-0013
 - Date: 2026-11-15
 
+> Historical record: this embedded-overlay design is superseded by ADR-0013. Application ownership later moved out of this repository under [ADR-0015](ADR-0015-separate-application-and-api-repositories.md). URLs and source paths below describe the implementation at the time of the decision.
+
 ## Context
 
 The temporary Apps Script interest form no longer matches the public experience. MyGita now presents the available learning approaches and Experiences itself, and a visitor needs one reusable Profile before entering the separate MyGita application. The Profile API contract and browser client exist, while the live `POST /v1/profiles` implementation is not yet available.

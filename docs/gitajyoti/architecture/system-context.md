@@ -2,12 +2,13 @@
 
 ```text
 Gita Jyoti site
-├── Landing region
-└── MyGita region
-    ├── identity and profile
-    ├── discovery and enrolment
-    ├── journey orchestration
-    └── aggregated progress
+├── Public landing and events
+├── Public MyGita overview
+└── Public Profile registration
+
+Separately owned services
+├── MyGita application    → mygita.gitajyoti.org
+└── Profile/API service   → api.gitajyoti.org
 
 Learning products
 ├── Gita for Children     → gita4children.app
@@ -16,6 +17,6 @@ Learning products
 └── Gita Yoga             → future application
 ```
 
-The Landing and MyGita regions belong to the Gita Jyoti site. Learning products are first-class applications connected to MyGita through explicit product-specific APIs.
+The public pages belong to this website repository. The installable MyGita application, API service and learning products are independently owned applications connected through explicit contracts.
 
-The browser can communicate with `mygita.api` through explicit API-provider selection; fixture providers remain the default. Server-side MyGita integrations will communicate with product APIs and issue short-lived launch results when a learner enters a product.
+`register.html` communicates with the published Profile API through the website's registration repository and browser contract client. MyGita identity, Journey orchestration, product launch and server integrations are outside this repository.

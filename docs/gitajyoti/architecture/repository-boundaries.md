@@ -1,5 +1,7 @@
 # Repository boundaries
 
+> Historical application architecture. The embedded client, fixture providers, generated validators and API providers described below were removed from this repository under [ADR-0015](../decisions/ADR-0015-separate-application-and-api-repositories.md). Current application boundaries must be maintained in `mygita-app`.
+
 ```text
 UI → feature repository → fixture provider
                         └→ API provider → API adapter → mygita.api
@@ -9,9 +11,9 @@ UI code works only through feature repositories. It does not import fixtures, co
 
 UI-to-repository contracts receive design-time checking. Runtime validation is not duplicated at this trusted internal boundary. API responses are runtime-validated in API adapters before repositories expose normalized domain data.
 
-Fixture providers remain the browser default. `?provider=api` explicitly selects API providers for local and integration verification. Generated validators live under the client contract layer rather than domain-agnostic `core`, and their freshness is checked against the authoritative OpenAPI document.
+In the former prototype, fixture providers were the browser default and `?provider=api` selected API providers for verification. Generated validators lived under the client contract layer. None of those mechanisms is part of the current website build.
 
-Initial repositories align with the three domain features: Identity, Experience, and Journey.
+The historical repositories aligned with three domain features: Identity, Experience, and Journey.
 
 - Identity owns authentication, session, learner identity, profile, roles, and identity-level authorization information.
 - Experience owns the catalogue, experience details, batches, availability, and product association.
@@ -19,4 +21,4 @@ Initial repositories align with the three domain features: Identity, Experience,
 
 Reusable activity definitions belong to Experience or the associated product; learner-specific activity state belongs to Journey. Resource-specific authorization remains with the feature that owns the resource.
 
-Route-level pages live outside the feature directories and may compose several features only through their public entry points. Pages never import fixture providers, API providers, transport details, or private feature modules. See [ADR-0008](../decisions/ADR-0008-mygita-feature-and-page-composition.md).
+The former route-level pages lived outside feature directories and composed features through public entry points. See the historical [ADR-0008](../decisions/ADR-0008-mygita-feature-and-page-composition.md).

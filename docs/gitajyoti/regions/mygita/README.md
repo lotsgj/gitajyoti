@@ -1,13 +1,7 @@
-# MyGita region
+# MyGita website overview
 
-MyGita is the learner-facing orchestration region of the Gita Jyoti site. It provides a consistent home for identity, discovery, enrolment, journey navigation, product launch, and aggregated progress.
+The repository-root `mygita.html` is the public illustrated overview for MyGita. It introduces learning approaches and Experiences, links to the shareable `register.html` flow, and hands successful visitors to the separately hosted application at `mygita.gitajyoti.org`.
 
-MyGita is not the learning implementation for every product. Specialized products own their curricula and learning interactions.
+The installable MyGita application is owned by the separate `mygita-app` repository. Its source, application architecture, authentication, Journey behavior and deployment documentation do not live in this website repository.
 
-The public root `mygita.html` is the illustrated overview and Profile-registration doorway. The `mygita/` application remains the authenticated orchestration client. The root-served registration flow currently writes to the development Profile API; switching the deployed artifact to production remains gated on acceptance of production `POST /v1/profiles`.
-
-- [Current state](current-state.md)
-- [Roadmap](roadmap.md)
-- [Data-use optimization checklist](data-use-optimization.md)
-- [Screen map](screen-map.md)
-- [Integrations](integrations/README.md)
+The public Profile and invitation API is owned by the separate `api-server` repository. This website consumes its published browser client through `assets/js/registration-repository.js` and `assets/js/mygita-invite-handler/`.

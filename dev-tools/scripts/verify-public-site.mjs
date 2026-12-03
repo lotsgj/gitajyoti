@@ -13,7 +13,7 @@ for (const file of readdirSync(outputRoot, { recursive: true })) {
   }
 }
 const mode = process.env.REGISTRATION_DEPLOY_MODE || 'mock';
-for (const relative of ['index.html', 'mygita.html', 'register.html', 'privacy.html', 'sitemap.xml', 'robots.txt', 'CNAME', 'assets/js/register-page.js', 'assets/js/registration-repository.js', 'mygita/index.html']) {
+for (const relative of ['index.html', 'mygita.html', 'register.html', 'privacy.html', 'sitemap.xml', 'robots.txt', 'CNAME', 'assets/js/register-page.js', 'assets/js/registration-repository.js']) {
   assert.ok(existsSync(join(outputRoot, relative)), `Missing built file: ${relative}`);
 }
 const sitemap = readFileSync(join(outputRoot, 'sitemap.xml'), 'utf8');
@@ -71,6 +71,7 @@ if (mode === 'live') {
   assert.ok(html.includes('data-registration-api-base-url="https://dev.api.gitajyoti.org"'), 'The mock client API base URL is absent.');
 }
 assert.ok(!existsSync(join(outputRoot, 'register')), 'Obsolete Apps Script registration was published.');
+assert.ok(!existsSync(join(outputRoot, 'mygita')), 'Obsolete embedded MyGita client was published.');
 assert.ok(!existsSync(join(outputRoot, 'assets', 'js', 'invitation-repository.js')), 'Obsolete invitation fixture repository was published.');
 assert.ok(!existsSync(join(outputRoot, 'dev-tools')), 'Development tools were published.');
 console.log(`Verified public site artifact in ${mode} registration mode.`);

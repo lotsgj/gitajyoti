@@ -6,6 +6,8 @@
 - Superseded by: None
 - Date: 2026-09-10
 
+> Historical scope note (2026-12-03): this decision describes the application architecture that was formerly implemented in this repository. Under [ADR-0015](ADR-0015-separate-application-and-api-repositories.md), the MyGita application and these implementation rules are now owned by the separate `mygita-app` repository. Paths below are historical and do not exist in this website repository.
+
 ## Context
 
 MyGita screens commonly combine several domain capabilities. For example, discovery presents Experience catalogue data together with Journey enrolment state, while enrolment can also require Identity state. Making each page belong to one feature would blur domain ownership or force one feature to coordinate other features.

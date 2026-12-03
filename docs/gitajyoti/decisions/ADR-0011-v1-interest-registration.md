@@ -6,6 +6,8 @@
 - Superseded by: ADR-0012
 - Date: 2026-09-18
 
+> Historical record: this transitional design is superseded. References below to `register/` and the embedded `mygita/` application describe the repository at that time; neither directory remains in the current website repository. See [ADR-0015](ADR-0015-separate-application-and-api-repositories.md).
+
 ## Context
 
 The full MyGita Account, Journey, and product integrations are still in development. The first public Gita Jyoti site needs a simpler way for people to express interest in the four planned Experiences without implying digital enrolment is available.
@@ -14,7 +16,7 @@ The full MyGita Account, Journey, and product integrations are still in developm
 
 Create a temporary V1 interest-registration path alongside, not inside, the MyGita Account flow. A Google Apps Script-hosted form reads active Experiences and active Offerings from master tabs in a private Google Sheet. Each Offering row is one distinct choice, including joint Offerings with multiple Acharyas. A visitor chooses at most one Offering per Experience and may choose across Experiences. One submission writes one row to the existing seven-column `Registrations` tab: Date, Name, DOB, Email, Mobile, comma-separated Offering IDs, and Comment. Name, DOB, Mobile, and an Offering are required; Email and Comment are optional. A filled honeypot, Google reCAPTCHA v2 server verification, field validation, consent, and guardian confirmation for minors precede any write. The optional WhatsApp invitation appears only after a confirmed write.
 
-Phase 1 is the isolated `register/` package and setup instructions. A production-safe root `mygita.html` Experience overview can launch independently as a Coming Soon page; the Landing entry points to it without exposing the unfinished application. After owner confirmation of the Apps Script deployment, that page can link to the hosted form. The existing `mygita/` application and its contracts remain intact for future digital Experiences. A Sheet row is an interest record, **not** an Account, authentication identity, enrolment, or Journey.
+At the time of this decision, Phase 1 used an isolated `register/` package and setup instructions. A production-safe root `mygita.html` Experience overview could launch independently as a Coming Soon page, while the unfinished application remained unexposed. The then-existing embedded `mygita/` application was retained for future digital Experiences. A Sheet row was an interest record, **not** an Account, authentication identity, enrolment, or Journey.
 
 ## Consequences
 

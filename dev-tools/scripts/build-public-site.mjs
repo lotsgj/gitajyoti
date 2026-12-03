@@ -28,9 +28,6 @@ for (const event of catalogue.events) {
 for (const script of ['event-gen.mjs', 'event-details-gen.mjs']) {
   execFileSync(process.execPath, [join(siteRoot, 'events', script), outputRoot], { stdio: 'inherit' });
 }
-mkdirSync(join(outputRoot, 'mygita'), { recursive: true });
-['mygita/index.html', 'mygita/src', 'mygita/styles'].forEach(copy);
-
 const registrationPath = join(outputRoot, 'register.html');
 let html = readFileSync(registrationPath, 'utf8');
 html = html.replace(/data-registration-mode="(?:mock|live)"/, `data-registration-mode="${mode}"`);
