@@ -13,9 +13,21 @@ for (const file of readdirSync(outputRoot, { recursive: true })) {
   }
 }
 const mode = process.env.REGISTRATION_DEPLOY_MODE || 'mock';
-for (const relative of ['index.html', 'mygita.html', 'register.html', 'privacy.html', 'CNAME', 'assets/js/register-page.js', 'assets/js/registration-repository.js', 'mygita/index.html']) {
+for (const relative of ['index.html', 'mygita.html', 'register.html', 'privacy.html', 'sitemap.xml', 'robots.txt', 'CNAME', 'assets/js/register-page.js', 'assets/js/registration-repository.js', 'mygita/index.html']) {
   assert.ok(existsSync(join(outputRoot, relative)), `Missing built file: ${relative}`);
 }
+const sitemap = readFileSync(join(outputRoot, 'sitemap.xml'), 'utf8');
+const sitemapUrls = [...sitemap.matchAll(/<loc>(https:\/\/gitajyoti\.org\/[^<]*)<\/loc>/g)].map(match => match[1]);
+assert.deepEqual(sitemapUrls, [
+  'https://gitajyoti.org/',
+  'https://gitajyoti.org/mygita.html',
+  'https://gitajyoti.org/events.html',
+  'https://gitajyoti.org/events/gita-jayanti-2026/',
+  'https://gitajyoti.org/register.html',
+  'https://gitajyoti.org/privacy.html',
+], 'Unexpected sitemap URLs.');
+const robots = readFileSync(join(outputRoot, 'robots.txt'), 'utf8');
+assert.match(robots, /^Sitemap: https:\/\/gitajyoti\.org\/sitemap\.xml$/m, 'robots.txt must advertise the sitemap.');
 const html = readFileSync(join(outputRoot, 'register.html'), 'utf8');
 for (const path of ['events.html', 'assets/js/events.js']) {
   assert.ok(existsSync(join(outputRoot, path)), 'Missing event asset: ' + path);

@@ -18,7 +18,7 @@ const copy = relative => {
   cpSync(source, destination, { recursive: true });
 };
 
-['index.html', 'mygita.html', 'register.html', 'privacy.html', 'CNAME', 'assets', 'style'].forEach(copy);
+['index.html', 'mygita.html', 'register.html', 'privacy.html', 'sitemap.xml', 'robots.txt', 'CNAME', 'assets', 'style'].forEach(copy);
 copy('events/events.json');
 const catalogue = JSON.parse(readFileSync(join(siteRoot, 'events/events.json'), 'utf8'));
 for (const event of catalogue.events) {
