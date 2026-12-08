@@ -42,11 +42,19 @@ for (const event of catalogue.events) {
         ${participation ? `<span><span class="sr-only">Participation: </span>${format}${maxTeamSize ? ' · Up to ' + maxTeamSize + ' per team' : ''}</span>` : ''}
         ${eligibility ? `<span><span class="sr-only">Eligibility: </span>${escape(eligibility)}</span>` : ''}
       </div>` : ''}
-      ${guidelines ? `<a class="event-link" href="${escape(guidelines)}">View guidelines →</a>` : ''}</div>
+      ${guidelines ? `<a class="event-link" data-guidelines href="${escape(guidelines)}" aria-haspopup="dialog">View guidelines →</a>` : ''}</div>
     </article>`;
   });
   let content = eventCard(event, true);
   if (cards.length) content += `\n    <section aria-labelledby="competitions-heading"><h2 id="competitions-heading">Competitions</h2><div class="event-competitions">${cards.join('\n')}</div></section>`;
+  if (details.competitions.some(competition => competition.guidelinesUrl)) content += `
+    <dialog class="guidelines-dialog" id="guidelines-dialog" aria-labelledby="guidelines-title">
+      <form method="dialog"><button class="mygita-dialog-close" aria-label="Close guidelines" autofocus>×</button></form>
+      <h2 id="guidelines-title"></h2>
+      <p data-guidelines-summary></p>
+      <a class="event-link" data-guidelines-tab target="_blank" rel="noopener noreferrer">Open guidelines in a new tab <span aria-hidden="true">↗</span></a>
+      <div data-guidelines-preview></div>
+    </dialog>`;
   const close = event['registration-closes-date'];
   const registerUrl = event.registerUrl && eventLink(event, event.registerUrl, true);
   const registerQr = event.registerQr && eventLink(event, event.registerQr, true);

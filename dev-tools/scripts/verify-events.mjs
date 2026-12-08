@@ -15,6 +15,7 @@ try {
   for (const file of ['event-card.mjs', 'event-gen.mjs', 'event-details-gen.mjs', 'event-page.template.html']) {
     cpSync(join(site, 'events', file), join(events, file));
   }
+  const driveShare = 'https://drive.google.com/file/d/example/view?resourcekey=test';
   const editions = [
     { id: 'undated', startDate: null, registerUrl: 'https://forms.gle/example' },
     { id: 'gathering', startDate: '2026-12-04', endDate: '2026-12-05', 'registration-closes-date': '2026-12-02', registerUrl: 'form.html', registerQr: 'qr.png' },
@@ -24,13 +25,14 @@ try {
     const dir = join(events, event.id);
     mkdirSync(dir);
     const competitions = event.registerQr ? [
-      { id: 'chanting', title: 'Chanting', summary: 'Recite a shloka.', participation: 'individual' },
-      { id: 'quiz', title: 'Quiz', summary: 'Answer questions together.', participation: 'team' },
+      { id: 'chanting', title: 'Chanting', summary: 'Recite a shloka.', guidelinesUrl: 'rules.html', participation: 'individual' },
+      { id: 'quiz', title: 'Quiz', summary: 'Answer questions together.', guidelinesUrl: driveShare, participation: 'team' },
       { id: 'storytelling', title: 'Storytelling', summary: 'Share a story.' },
     ] : [];
     writeFileSync(join(dir, 'event-details.json'), JSON.stringify({ competitions }));
   }
   const dir = join(events, 'gathering');
+  writeFileSync(join(dir, 'rules.html'), '<h1>Chanting rules</h1>');
   writeFileSync(join(dir, 'form.html'), '<title>Test form</title>');
   cpSync(join(site, 'assets/icons/favicon-32x32.png'), join(dir, 'qr.png'));
   writeFileSync(join(events, 'events.json'), JSON.stringify({ timeZone: 'Asia/Kolkata', events: editions }));
@@ -73,6 +75,33 @@ try {
   assert.ok(await competition('Chanting').getByText('Participation: Individual', { exact: true }).isVisible());
   assert.ok(await competition('Quiz').getByText('Participation: Team', { exact: true }).isVisible());
   assert.equal(await competition('Storytelling').getByText(/^Participation:/).count(), 0);
+  const dialog = page.getByRole('dialog');
+  const chantingLink = competition('Chanting').getByRole('link', { name: 'View guidelines' });
+  await chantingLink.click();
+  assert.ok(await dialog.getByRole('heading', { name: 'Chanting guidelines' }).isVisible());
+  assert.ok(await dialog.getByText('Recite a shloka.').isVisible());
+  await page.frameLocator('.guidelines-dialog iframe').getByRole('heading', { name: 'Chanting rules' }).waitFor();
+  await page.keyboard.press('Escape');
+  assert.ok(await chantingLink.evaluate(link => link === document.activeElement));
+  await page.locator('.guidelines-dialog iframe').waitFor({ state: 'detached' });
+
+  const drivePreview = driveShare.replace('/view?', '/preview?');
+  await page.context().route('https://drive.google.com/**', route => route.fulfill({
+    contentType: 'text/html', headers: { 'X-Frame-Options': 'DENY' }, body: '<h1>Quiz rules</h1>',
+  }));
+  await Promise.all([
+    page.waitForResponse(drivePreview),
+    competition('Quiz').getByRole('link', { name: 'View guidelines' }).click(),
+  ]);
+  assert.ok(await dialog.getByText('Answer questions together.').isVisible());
+  const [rulesTab] = await Promise.all([
+    page.waitForEvent('popup'), dialog.getByRole('link', { name: 'Open guidelines in a new tab' }).click(),
+  ]);
+  await rulesTab.waitForURL(driveShare);
+  await rulesTab.getByRole('heading', { name: 'Quiz rules' }).waitFor();
+  await rulesTab.close();
+  await dialog.getByRole('button', { name: 'Close guidelines' }).click();
+  assert.equal(await competition('Storytelling').getByRole('link', { name: 'View guidelines' }).count(), 0);
   const topRegistration = page.locator('.event-registration-panel');
   const closingRegistration = page.locator('.event-closing-cta');
   const registrationButtons = page.locator('.event-register');
