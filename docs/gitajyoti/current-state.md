@@ -1,6 +1,6 @@
 # Current state
 
-Last reviewed: 2026-12-03
+Last reviewed: 2026-12-08
 
 ## Public website
 
@@ -11,7 +11,7 @@ Last reviewed: 2026-12-03
 - Successful registration hands the Profile ID to the separately hosted application at `mygita.gitajyoti.org`.
 - Events are generated from `events/events.json`; each edition can include competition details, registration deadline, external button and QR code.
 - Home and the MyGita overview share a generated sticky announcement sourced from `announcement.json`, including start and expiry handling.
-- The sitemap and `robots.txt` describe the public website and deliberately exclude external services and application routes.
+- Event generation builds the sitemap from the permanent pages and event catalogue. Each listed page declares its public canonical and sharing URL.
 - Public pages share optimized images, social metadata, website icons, privacy links and consent-gated analytics.
 
 ## Repository boundaries

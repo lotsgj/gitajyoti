@@ -78,7 +78,8 @@ for (const event of catalogue.events) {
   const output = resolve(process.argv[2] || siteRoot, folder);
   mkdirSync(output, { recursive: true });
   writeFileSync(resolve(output, 'index.html'), page({
-    title: event.title + ' — Gita Jyoti', description: event.summary, path: folder + 'index.html',
+    title: event.title.replaceAll(' - ', ' — ') + ' — Gita Jyoti',
+    description: details.seoDescription?.trim() || event.summary, path: folder,
     image: new URL(event.socialImage || event.cover || '/assets/images/gitajyoti-social-preview.jpg', origin + '/' + folder).href,
     detail: true, content,
   }));

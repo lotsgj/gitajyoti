@@ -18,7 +18,7 @@ const copy = relative => {
   cpSync(source, destination, { recursive: true });
 };
 
-['index.html', 'mygita.html', 'register.html', 'privacy.html', 'sitemap.xml', 'robots.txt', 'CNAME', 'assets', 'style'].forEach(copy);
+['index.html', 'mygita.html', 'register.html', 'privacy.html', 'robots.txt', 'CNAME', 'assets', 'style'].forEach(copy);
 copy('events/events.json');
 const catalogue = JSON.parse(readFileSync(join(siteRoot, 'events/events.json'), 'utf8'));
 for (const event of catalogue.events) {
@@ -41,4 +41,15 @@ if (mode === 'mock') {
   html = html.replace(/\sdata-registration-dev-(?:client-url|api-base-url)="[^"]*"/g, '');
 }
 writeFileSync(registrationPath, html);
+// Source links include index.html for file previews. Publish directory links on the website.
+const publicFiles = ['index.html', 'mygita.html', 'register.html', 'privacy.html', 'events.html',
+  ...catalogue.events.map(event => 'events/' + event.id + '/index.html'),
+];
+for (const file of publicFiles) {
+  const path = join(outputRoot, file);
+  const source = readFileSync(path, 'utf8');
+  const published = source.replace(/(<a\b[^>]*?\shref=")((?:[.\w-]+\/)*)(?:index\.html)(?=["?#])/gi,
+    (_, attribute, directory) => attribute + (directory || './'));
+  if (published !== source) writeFileSync(path, published);
+}
 console.log(`Built public site at ${outputRoot} with registration mode ${mode}.`);

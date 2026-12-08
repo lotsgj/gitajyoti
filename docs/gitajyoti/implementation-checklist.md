@@ -16,7 +16,7 @@ This checklist tracks only work owned by the public Gita Jyoti website repositor
 - [x] Route the Home MyGita CTA to the public overview.
 - [x] Hand successful Profile registration to the separately hosted MyGita application.
 - [x] Publish shared website icons, social metadata and privacy links.
-- [x] Publish `sitemap.xml` and `robots.txt` without external application routes.
+- [x] Generate the public sitemap with each event edition and advertise it in `robots.txt`. Verify page titles, descriptions, canonical URLs and sharing URLs in the production artifact.
 
 ## Registration and invitations
 

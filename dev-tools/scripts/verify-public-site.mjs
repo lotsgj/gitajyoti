@@ -17,22 +17,43 @@ for (const relative of ['index.html', 'mygita.html', 'register.html', 'privacy.h
   assert.ok(existsSync(join(outputRoot, relative)), `Missing built file: ${relative}`);
 }
 const sitemap = readFileSync(join(outputRoot, 'sitemap.xml'), 'utf8');
-const sitemapUrls = [...sitemap.matchAll(/<loc>(https:\/\/gitajyoti\.org\/[^<]*)<\/loc>/g)].map(match => match[1]);
-assert.deepEqual(sitemapUrls, [
-  'https://gitajyoti.org/',
-  'https://gitajyoti.org/mygita.html',
-  'https://gitajyoti.org/events.html',
-  'https://gitajyoti.org/events/gita-jayanti-2026/',
-  'https://gitajyoti.org/register.html',
-  'https://gitajyoti.org/privacy.html',
-], 'Unexpected sitemap URLs.');
+const origin = 'https://gitajyoti.org';
+const catalogue = JSON.parse(readFileSync(join(outputRoot, 'events/events.json'), 'utf8'));
+const rootPages = readdirSync(outputRoot).filter(name => name.endsWith('.html'));
+const expectedUrls = [
+  ...rootPages.map(name => origin + '/' + (name === 'index.html' ? '' : name)),
+  ...catalogue.events.map(event => origin + '/events/' + event.id + '/'),
+];
+const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+assert.deepEqual(sitemapUrls.sort(), expectedUrls.sort(), 'Unexpected sitemap URLs.');
+const titles = new Set();
+const descriptions = new Set();
+for (const url of sitemapUrls) {
+  const path = new URL(url).pathname;
+  const file = path.endsWith('/') ? path + 'index.html' : path;
+  const head = readFileSync(join(outputRoot, file), 'utf8').split('</head>')[0];
+  function singleValue(pattern) {
+    const matches = [...head.matchAll(pattern)];
+    assert.equal(matches.length, 1, 'Expected one ' + pattern + ' on ' + url);
+    const value = matches[0][1].trim();
+    assert.ok(value, 'Empty metadata on ' + url);
+    return value;
+  }
+  assert.equal(singleValue(/<link rel="canonical" href="([^"]*)"/g), url);
+  assert.equal(singleValue(/<meta property="og:url" content="([^"]*)"/g), url);
+  const title = singleValue(/<title>([^<]*)<\/title>/g);
+  const description = singleValue(/<meta name="description" content="([^"]*)"/g);
+  assert.ok(!titles.has(title), 'Duplicate title on ' + url);
+  assert.ok(!descriptions.has(description), 'Duplicate description on ' + url);
+  titles.add(title);
+  descriptions.add(description);
+}
 const robots = readFileSync(join(outputRoot, 'robots.txt'), 'utf8');
 assert.match(robots, /^Sitemap: https:\/\/gitajyoti\.org\/sitemap\.xml$/m, 'robots.txt must advertise the sitemap.');
 const html = readFileSync(join(outputRoot, 'register.html'), 'utf8');
 for (const path of ['events.html', 'assets/js/events.js']) {
   assert.ok(existsSync(join(outputRoot, path)), 'Missing event asset: ' + path);
 }
-const catalogue = JSON.parse(readFileSync(join(outputRoot, 'events/events.json'), 'utf8'));
 new Intl.DateTimeFormat('en', { timeZone: catalogue.timeZone });
 const ids = new Set();
 for (const event of catalogue.events) {
