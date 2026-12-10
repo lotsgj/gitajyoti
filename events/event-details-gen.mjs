@@ -7,7 +7,8 @@ for (const event of catalogue.events) {
   const folder = 'events/' + event.id + '/';
   const details = JSON.parse(readFileSync(resolve(siteRoot, folder, 'event-details.json'), 'utf8'));
   const competitionIds = new Set();
-  const cards = details.competitions.map(competition => {
+  const groups = { individual: [], team: [], unconfirmed: [] };
+  for (const competition of details.competitions) {
     assert.ok(competition.title?.trim() && competition.summary?.trim(), 'Missing competition text in ' + event.id);
     assert.ok(competition.id?.trim(), 'Missing competition id for ' + competition.title + ' in ' + event.id);
     assert.match(competition.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Invalid competition id: ' + competition.id);
@@ -17,12 +18,22 @@ for (const event of catalogue.events) {
     assert.ok(participation == null || ['individual', 'team'].includes(participation),
       'Expected participation to be individual or team for ' + competition.title + ' in ' + event.id);
     const guidelines = competition.guidelinesUrl && eventLink(event, competition.guidelinesUrl, true);
-    const { maxTeamSize, eligibility } = competition;
-    if (maxTeamSize != null) {
-      assert.ok(participation === 'team' && Number.isInteger(maxTeamSize) && maxTeamSize > 0,
-        'Expected a positive maxTeamSize for a team competition: ' + competition.title);
+    const { minTeamSize, maxTeamSize, eligibility } = competition;
+    for (const [field, size] of Object.entries({ minTeamSize, maxTeamSize })) {
+      if (size == null) continue;
+      assert.ok(participation === 'team' && Number.isInteger(size) && size > 0,
+        'Expected a positive ' + field + ' for a team competition: ' + competition.title);
     }
-    const format = participation === 'team' ? 'Team' : 'Individual';
+    let teamSize = '';
+    if (minTeamSize != null && maxTeamSize != null) {
+      assert.ok(minTeamSize <= maxTeamSize, 'minTeamSize exceeds maxTeamSize: ' + competition.title);
+      const size = minTeamSize === maxTeamSize ? 'Exactly ' + minTeamSize : minTeamSize + '–' + maxTeamSize;
+      teamSize = size + ' per team';
+    } else if (minTeamSize != null) {
+      teamSize = 'At least ' + minTeamSize + ' per team';
+    } else if (maxTeamSize != null) {
+      teamSize = 'Up to ' + maxTeamSize + ' per team';
+    }
     const illustration = competition.illustration;
     if (illustration) {
       assert.ok(illustration.src?.trim() && typeof illustration.alt === 'string',
@@ -34,25 +45,39 @@ for (const event of catalogue.events) {
     }
     const focusX = illustration?.focusX ?? 50;
     const focusY = illustration?.focusY ?? 50;
-    return `<article class="event-competition" id="${escape(competition.id)}">
+    const card = `<article class="event-competition" id="${escape(competition.id)}">
       ${illustration ? `<figure class="competition-illustration"><img src="${escape(eventLink(event, illustration.src, true))}" alt="${escape(illustration.alt)}" loading="lazy" decoding="async" style="--competition-focus-x:${focusX}%;--competition-focus-y:${focusY}%"></figure>` : ''}
-      <div class="competition-content"><h3>${escape(competition.title)}</h3>
+      <div class="competition-content"><h4 class="competition-title">${escape(competition.title)}</h4>
       <p>${escape(competition.summary)}</p>
-      ${participation || eligibility ? `<div class="competition-facts">
-        ${participation ? `<span><span class="sr-only">Participation: </span>${format}${maxTeamSize ? ' · Up to ' + maxTeamSize + ' per team' : ''}</span>` : ''}
-        ${eligibility ? `<span><span class="sr-only">Eligibility: </span>${escape(eligibility)}</span>` : ''}
-      </div>` : ''}
-      ${guidelines ? `<a class="event-link" data-guidelines href="${escape(guidelines)}" aria-haspopup="dialog">View guidelines →</a>` : ''}</div>
+      ${teamSize || eligibility || guidelines ? `<div class="competition-footer">
+        ${teamSize || eligibility ? `<dl class="competition-facts">
+          ${teamSize ? `<div><dt>Team size</dt><dd>${teamSize}</dd></div>` : ''}
+          ${eligibility ? `<div><dt>Eligibility</dt><dd>${escape(eligibility)}</dd></div>` : ''}
+        </dl>` : ''}
+        ${guidelines ? `<a class="guidelines-pill" data-guidelines href="${escape(guidelines)}" aria-haspopup="dialog" aria-label="Open ${escape(competition.title)} guidelines dialog">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M5 13H2.5V2.5H14V5"/><rect x="6" y="6" width="11.5" height="11.5" rx="1.5"/></svg>
+          Guidelines</a>` : ''}
+      </div>` : ''}</div>
     </article>`;
-  });
+    groups[participation ?? 'unconfirmed'].push(card);
+  }
   let content = eventCard(event, true);
-  if (cards.length) content += `\n    <section aria-labelledby="competitions-heading"><h2 id="competitions-heading">Competitions</h2><div class="event-competitions">${cards.join('\n')}</div></section>`;
+  if (details.competitions.length) {
+    const headings = { individual: 'Individual competitions', team: 'Team competitions', unconfirmed: 'Participation to be announced' };
+    const sections = Object.entries(headings).filter(([key]) => groups[key].length).map(([key, heading]) => `
+      <section class="competition-group" aria-labelledby="competitions_${key}">
+        <h3 id="competitions_${key}">${heading}</h3>
+        <div class="event-competitions">${groups[key].join('\n')}</div>
+      </section>`);
+    content += `\n    <section aria-labelledby="competitions-heading"><h2 id="competitions-heading">Competitions</h2>${sections.join('')}</section>`;
+  }
   if (details.competitions.some(competition => competition.guidelinesUrl)) content += `
     <dialog class="guidelines-dialog" id="guidelines-dialog" aria-labelledby="guidelines-title">
-      <form method="dialog"><button class="mygita-dialog-close" aria-label="Close guidelines" autofocus>×</button></form>
-      <h2 id="guidelines-title"></h2>
-      <p data-guidelines-summary></p>
-      <a class="event-link" data-guidelines-tab target="_blank" rel="noopener noreferrer">Open guidelines in a new tab <span aria-hidden="true">↗</span></a>
+      <header class="guidelines-header">
+        <h2 id="guidelines-title"></h2>
+        <a data-guidelines-tab target="_blank" rel="noopener noreferrer" aria-label="Open guidelines in a new tab" title="Open guidelines in a new tab">↗</a>
+        <form method="dialog"><button aria-label="Close guidelines" title="Close guidelines" autofocus>×</button></form>
+      </header>
       <div data-guidelines-preview></div>
     </dialog>`;
   const close = event['registration-closes-date'];

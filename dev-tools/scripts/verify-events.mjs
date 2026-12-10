@@ -26,7 +26,8 @@ try {
     mkdirSync(dir);
     const competitions = event.registerQr ? [
       { id: 'chanting', title: 'Chanting', summary: 'Recite a shloka.', guidelinesUrl: 'rules.html', participation: 'individual' },
-      { id: 'quiz', title: 'Quiz', summary: 'Answer questions together.', guidelinesUrl: driveShare, participation: 'team' },
+      { id: 'quiz', title: 'Quiz', summary: 'Answer questions together.', eligibility: 'All ages', guidelinesUrl: driveShare, participation: 'team', minTeamSize: 2, maxTeamSize: 3 },
+      { id: 'poster', title: 'Poster', summary: 'Create a poster.', participation: 'individual', guidelinesUrl: 'qr.png' },
       { id: 'storytelling', title: 'Storytelling', summary: 'Share a story.' },
     ] : [];
     writeFileSync(join(dir, 'event-details.json'), JSON.stringify({ competitions }));
@@ -72,18 +73,35 @@ try {
   await card.getByRole('link', { name: 'View event' }).click();
   const competition = name => page.locator('.event-competition').filter({ has: page.getByRole('heading', { name, exact: true }) });
   assert.equal(await page.locator('#chanting').count(), 1);
-  assert.ok(await competition('Chanting').getByText('Participation: Individual', { exact: true }).isVisible());
-  assert.ok(await competition('Quiz').getByText('Participation: Team', { exact: true }).isVisible());
-  assert.equal(await competition('Storytelling').getByText(/^Participation:/).count(), 0);
+  for (const [group, titles] of [['Individual competitions', ['Chanting', 'Poster']], ['Team competitions', ['Quiz']], ['Participation to be announced', ['Storytelling']]]) {
+    const section = page.getByRole('region', { name: group, exact: true });
+    assert.deepEqual(await section.getByRole('heading', { level: 4 }).allTextContents(), titles);
+  }
+  assert.ok(await competition('Quiz').getByText('2–3 per team', { exact: true }).isVisible());
   const dialog = page.getByRole('dialog');
-  const chantingLink = competition('Chanting').getByRole('link', { name: 'View guidelines' });
+  const chantingLink = competition('Chanting').getByRole('link', { name: 'Open Chanting guidelines dialog', exact: true });
   await chantingLink.click();
   assert.ok(await dialog.getByRole('heading', { name: 'Chanting guidelines' }).isVisible());
-  assert.ok(await dialog.getByText('Recite a shloka.').isVisible());
+  assert.equal(await dialog.getByText('Recite a shloka.').count(), 0);
   await page.frameLocator('.guidelines-dialog iframe').getByRole('heading', { name: 'Chanting rules' }).waitFor();
   await page.keyboard.press('Escape');
   assert.ok(await chantingLink.evaluate(link => link === document.activeElement));
   await page.locator('.guidelines-dialog iframe').waitFor({ state: 'detached' });
+
+  await competition('Poster').getByRole('link', { name: 'Open Poster guidelines dialog' }).click();
+  const poster = dialog.getByRole('img', { name: 'Poster guidelines' });
+  await poster.evaluate(image => image.decode());
+  for (const [width, height] of [[1280, 900], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    const panel = await dialog.boundingBox();
+    const header = await dialog.locator('header').boundingBox();
+    const image = await poster.boundingBox();
+    assert.ok(Math.abs(panel.y - height * 0.05) < 1);
+    assert.ok(Math.abs(panel.y + panel.height - height * 0.95) < 1);
+    assert.ok(Math.abs(image.y - header.y - header.height) < 1);
+    assert.ok(Math.abs(panel.y + panel.height - image.y - image.height) <= 2);
+  }
+  await dialog.getByRole('button', { name: 'Close guidelines' }).click();
 
   const drivePreview = driveShare.replace('/view?', '/preview?');
   await page.context().route('https://drive.google.com/**', route => route.fulfill({
@@ -91,9 +109,9 @@ try {
   }));
   await Promise.all([
     page.waitForResponse(drivePreview),
-    competition('Quiz').getByRole('link', { name: 'View guidelines' }).click(),
+    competition('Quiz').getByRole('link', { name: 'Open Quiz guidelines dialog', exact: true }).click(),
   ]);
-  assert.ok(await dialog.getByText('Answer questions together.').isVisible());
+  assert.ok(await dialog.getByRole('heading', { name: 'Quiz guidelines' }).isVisible());
   const [rulesTab] = await Promise.all([
     page.waitForEvent('popup'), dialog.getByRole('link', { name: 'Open guidelines in a new tab' }).click(),
   ]);
@@ -101,7 +119,7 @@ try {
   await rulesTab.getByRole('heading', { name: 'Quiz rules' }).waitFor();
   await rulesTab.close();
   await dialog.getByRole('button', { name: 'Close guidelines' }).click();
-  assert.equal(await competition('Storytelling').getByRole('link', { name: 'View guidelines' }).count(), 0);
+  assert.equal(await competition('Storytelling').getByRole('link', { name: 'Open Storytelling guidelines dialog', exact: true }).count(), 0);
   const topRegistration = page.locator('.event-registration-panel');
   const closingRegistration = page.locator('.event-closing-cta');
   const registrationButtons = page.locator('.event-register');

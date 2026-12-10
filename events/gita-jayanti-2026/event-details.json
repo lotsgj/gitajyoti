@@ -6,7 +6,7 @@
       "title": "Gita Amruta",
       "summary": "Bhagavad Gita shloka chanting competition.",
       "eligibility": "All ages",
-      "guidelinesUrl": "https://drive.google.com/file/d/1Ooa3IQs1Ag3qqmjJcivScNLjcnxd5qU9/view?usp=sharing",
+      "guidelinesUrl": "Gita Amruta-2026-Guidelines.png",
       "participation": "individual",
       "illustration": {
         "src": "gita-amruta.webp",
@@ -18,9 +18,9 @@
     {
       "id": "gita-katha",
       "title": "Gita Katha",
-      "summary": "Wisdom stories connecting to the Bhagavad Gita and experiences of how the Gita has helped us.",
+      "summary": "Wisdom stories or experiences connecting to Bhagavadgita.",
       "eligibility": "All ages",
-      "guidelinesUrl": null,
+      "guidelinesUrl": "Gita Katha-2026-Guidelines.png",
       "participation": "individual",
       "illustration": {
         "src": "gita-katha.webp",
@@ -32,9 +32,9 @@
     {
       "id": "gita-chitra",
       "title": "Gita Chitra",
-      "summary": "Poster & Photos competition.",
+      "summary": "Poster & Photos illustrating Gita's Wisdom applied in life.",
       "eligibility": "All ages",
-      "guidelinesUrl": null,
+      "guidelinesUrl": "Gita Chitra-2026-Guidelines.png",
       "participation": "individual",
       "illustration": {
         "src": "gita-chitra.webp",
@@ -46,10 +46,11 @@
     {
       "id": "gita-prashna",
       "title": "Gita Prashna",
-      "summary": "Offline quiz on the Bhagavad Gita.",
+      "summary": "Thrilling, live quiz competition Bhagavad Gita.",
+      "minTeamSize": 2,
       "maxTeamSize": 3,
-      "eligibility": "All ages",
-      "guidelinesUrl": null,
+      "eligibility": "10-16 years",
+      "guidelinesUrl": "Gita Prashna-2026-Guidelines.png",
       "participation": "team",
       "illustration": {
         "src": "gita-prashna.webp",

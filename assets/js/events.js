@@ -61,19 +61,24 @@
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         const card = link.closest('.competition-content');
-        const title = card.querySelector('h3').textContent + ' guidelines';
+        const title = card.querySelector('.competition-title').textContent + ' guidelines';
         dialog.querySelector('h2').textContent = title;
-        dialog.querySelector('[data-guidelines-summary]').textContent = card.querySelector('p').textContent;
         dialog.querySelector('[data-guidelines-tab]').href = link.href;
         const url = new URL(link.href);
         // Drive file shares have a dedicated embeddable viewer. Keep the original link for the new tab.
         if (url.origin === 'https://drive.google.com' && /^\/file\/d\/[\w-]+\/view\/?$/.test(url.pathname)) {
           url.pathname = url.pathname.replace(/view\/?$/, 'preview');
         }
-        const frame = document.createElement('iframe');
-        frame.title = title;
-        frame.src = url.href;
-        preview.replaceChildren(frame);
+        let media;
+        if (/\.(?:png|jpe?g|webp|gif|avif)$/i.test(url.pathname)) {
+          media = document.createElement('img');
+          media.alt = title;
+        } else {
+          media = document.createElement('iframe');
+          media.title = title;
+        }
+        media.src = url.href;
+        preview.replaceChildren(media);
         dialog.showModal();
       });
     }
